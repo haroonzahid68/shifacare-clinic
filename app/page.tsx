@@ -14,6 +14,8 @@ import {
   Stethoscope,
   History,
   Loader2,
+  Mic,
+  MicOff,
 } from "lucide-react";
 
 interface UserInfo {
@@ -105,6 +107,7 @@ export default function Home() {
   const [freeSlots, setFreeSlots] = useState<string[]>([]);
   const [slotError, setSlotError] = useState("");
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const [listening, setListening] = useState(false);
 
   useEffect(() => {
     checkSession();
@@ -307,6 +310,39 @@ export default function Home() {
     } finally {
       setLoadingSlots(false);
     }
+  }
+
+  function toggleVoiceInput() {
+    const SpeechRecognition =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice input is not supported in this browser. Please use Chrome or Edge.");
+      return;
+    }
+    if (listening) return;
+    const recognition = new SpeechRecognition() as {
+      lang: string;
+      interimResults: boolean;
+      onstart: () => void;
+      onend: () => void;
+      onerror: () => void;
+      onresult: (e: { results: { [k: number]: { [k: number]: { transcript: string } } } }) => void;
+      start: () => void;
+    };
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript || "";
+      if (transcript) {
+        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      }
+    };
+    recognition.start();
   }
 
   async function handleResetDemo() {
@@ -789,6 +825,18 @@ export default function Home() {
               placeholder='e.g. "I am busy the day after tomorrow, move my appointment to Friday"'
               className="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              title="Voice input"
+              className={`px-3 py-2.5 rounded-xl border transition flex items-center justify-center ${
+                listening
+                  ? "bg-red-50 border-red-300 text-red-600 animate-pulse"
+                  : "bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700"
+              }`}
+            >
+              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
             <button
               type="submit"
               disabled={chatLoading || !input.trim()}
