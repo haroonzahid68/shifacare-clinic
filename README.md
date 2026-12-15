@@ -12,7 +12,7 @@
 ---
 
 ## Live Demo & Video Links
-- **Live Demo Link:** *(Add your Vercel production URL here)*
+- **Live Demo Link:** https://shifacare-clinic-mauve.vercel.app/
 - **Demo Video Link:** *(Add your Google Drive "Anyone with the link - Viewer" video URL here)*
 
 ---
