@@ -99,6 +99,13 @@ export default function Home() {
   const [resetting, setResetting] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
+  // Free slots quick-view state
+  const [slotDoctor, setSlotDoctor] = useState("Dr. Nadia Rehman");
+  const [slotDate, setSlotDate] = useState("2026-12-16");
+  const [freeSlots, setFreeSlots] = useState<string[]>([]);
+  const [slotError, setSlotError] = useState("");
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
   useEffect(() => {
     checkSession();
   }, []);
@@ -280,6 +287,25 @@ export default function Home() {
       ]);
     } finally {
       setConfirmingIdx(null);
+    }
+  }
+
+  async function fetchFreeSlots(doc = slotDoctor, dt = slotDate) {
+    setLoadingSlots(true);
+    setSlotError("");
+    try {
+      const res = await fetch(`/api/slots?doctor=${encodeURIComponent(doc)}&date=${encodeURIComponent(dt)}`);
+      const data = await res.json();
+      if (data.error) {
+        setSlotError(data.error);
+        setFreeSlots([]);
+      } else {
+        setFreeSlots(data.slots || []);
+      }
+    } catch {
+      setSlotError("Failed to load slots.");
+    } finally {
+      setLoadingSlots(false);
     }
   }
 
@@ -816,6 +842,65 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 text-xs space-y-3">
+            <h3 className="font-bold text-slate-800 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-teal-600" />
+              Check Free Slots
+            </h3>
+            <div className="space-y-2">
+              <select
+                value={slotDoctor}
+                onChange={(e) => {
+                  setSlotDoctor(e.target.value);
+                  fetchFreeSlots(e.target.value, slotDate);
+                }}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white"
+              >
+                <option value="Dr. Nadia Rehman">Dr. Nadia Rehman (GP)</option>
+                <option value="Dr. Kashif Mir">Dr. Kashif Mir (Dentist)</option>
+                <option value="Dr. Amna Farooq">Dr. Amna Farooq (Paediatrician)</option>
+              </select>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={slotDate}
+                  onChange={(e) => {
+                    setSlotDate(e.target.value);
+                    fetchFreeSlots(slotDoctor, e.target.value);
+                  }}
+                  className="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => fetchFreeSlots(slotDoctor, slotDate)}
+                  className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold"
+                >
+                  Check
+                </button>
+              </div>
+            </div>
+            {loadingSlots ? (
+              <p className="text-slate-400">Checking slots...</p>
+            ) : slotError ? (
+              <p className="text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200">{slotError}</p>
+            ) : freeSlots.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {freeSlots.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setInput(`Book ${slotDoctor} on ${slotDate} at ${s}`)}
+                    className="px-2 py-1 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-md font-medium"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-slate-400">Click Check to see available slots.</p>
             )}
           </div>
 
