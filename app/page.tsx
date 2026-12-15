@@ -646,7 +646,25 @@ export default function Home() {
             <div ref={chatEndRef} />
           </div>
 
-          <form onSubmit={handleSendMessage} className="p-4 border-t border-slate-200 flex gap-2">
+          <div className="px-4 pt-2.5 pb-1 border-t border-slate-100 flex flex-wrap gap-1.5">
+            {[
+              "Move my Thu appointment to Friday",
+              "parson busy hoon, Friday kar do",
+              "Book Dentist on Wednesday at 4",
+              "Check my appointments",
+            ].map((promptText) => (
+              <button
+                key={promptText}
+                type="button"
+                onClick={() => setInput(promptText)}
+                className="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 rounded-full border border-slate-200 transition"
+              >
+                {promptText}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSendMessage} className="p-4 pt-2 flex gap-2">
             <input
               type="text"
               value={input}
