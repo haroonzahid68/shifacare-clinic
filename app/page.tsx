@@ -19,7 +19,8 @@ import {
 interface UserInfo {
   email: string;
   name: string;
-  role: "PATIENT" | "RECEPTION";
+  role: "PATIENT" | "RECEPTION" | "DOCTOR";
+  doctorName?: string;
 }
 
 interface ChangeLog {
@@ -454,6 +455,25 @@ export default function Home() {
             </div>
           )}
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <p className="text-xs font-medium text-slate-500">Total Booked</p>
+              <p className="text-2xl font-bold text-emerald-600 mt-1">
+                {appointments.filter((a) => a.status === "BOOKED").length}
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <p className="text-xs font-medium text-slate-500">Cancelled</p>
+              <p className="text-2xl font-bold text-slate-600 mt-1">
+                {appointments.filter((a) => a.status === "CANCELLED").length}
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <p className="text-xs font-medium text-slate-500">Active Doctors</p>
+              <p className="text-2xl font-bold text-teal-600 mt-1">3</p>
+            </div>
+          </div>
+
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
               <h2 className="font-bold text-base text-slate-800">All Appointments ({filteredAppointments.length})</h2>
@@ -537,6 +557,77 @@ export default function Home() {
                     <tr>
                       <td colSpan={5} className="py-8 text-center text-slate-400">
                         No appointments match the selected filter.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // DOCTOR SCREEN
+  if (user.role === "DOCTOR") {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <header className="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-teal-600 text-white rounded-xl">
+              <Stethoscope className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="font-bold text-lg text-slate-900">{user.name} — Schedule</h1>
+              <p className="text-xs text-slate-500">Clinic date: {clinicDateDisplay}</p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
+        </header>
+
+        <main className="max-w-4xl mx-auto p-6">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h2 className="font-bold text-base text-slate-800 mb-4">My Upcoming Appointments ({appointments.length})</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                    <th className="py-3 px-4">Patient</th>
+                    <th className="py-3 px-4">Date & Time</th>
+                    <th className="py-3 px-4">Reason</th>
+                    <th className="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {appointments.map((appt) => (
+                    <tr key={appt.id} className="hover:bg-slate-50">
+                      <td className="py-3.5 px-4 font-medium text-slate-900">{appt.patient_name}</td>
+                      <td className="py-3.5 px-4 text-slate-700">{formatReadable(appt.start_time)}</td>
+                      <td className="py-3.5 px-4 text-slate-600">{appt.reason || "Consultation"}</td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            appt.status === "BOOKED"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          {appt.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {appointments.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-slate-400">
+                        No appointments scheduled.
                       </td>
                     </tr>
                   )}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { getAllAppointments, getAppointmentsForPatient } from "@/lib/db";
+import { getAllAppointments, getAppointmentsForDoctor, getAppointmentsForPatient } from "@/lib/db";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -11,6 +11,10 @@ export async function GET() {
   try {
     if (user.role === "RECEPTION") {
       const appointments = await getAllAppointments();
+      return NextResponse.json({ appointments });
+    }
+    if (user.role === "DOCTOR" && user.doctorName) {
+      const appointments = await getAppointmentsForDoctor(user.doctorName);
       return NextResponse.json({ appointments });
     }
     const appointments = await getAppointmentsForPatient(user.email);

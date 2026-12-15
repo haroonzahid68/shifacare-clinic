@@ -118,6 +118,16 @@ export async function getAppointmentsForPatient(patientEmail: string): Promise<A
   return rows;
 }
 
+export async function getAppointmentsForDoctor(doctorName: string): Promise<AppointmentRow[]> {
+  await initDb();
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT * FROM appointments WHERE doctor_name = $1 ORDER BY start_time ASC`,
+    [doctorName]
+  );
+  return rows;
+}
+
 export async function getAllAppointments(): Promise<AppointmentRow[]> {
   await initDb();
   const pool = getPool();

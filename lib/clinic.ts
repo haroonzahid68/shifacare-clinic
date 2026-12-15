@@ -37,7 +37,8 @@ export const DOCTORS: Doctor[] = [
 export interface DemoUser {
   email: string;
   name: string;
-  role: "PATIENT" | "RECEPTION";
+  role: "PATIENT" | "RECEPTION" | "DOCTOR";
+  doctorName?: string;
 }
 
 export const DEMO_USERS: DemoUser[] = [
@@ -46,6 +47,9 @@ export const DEMO_USERS: DemoUser[] = [
   { email: "usama@shifacare.example", name: "Usama Tariq", role: "PATIENT" },
   { email: "rabia@shifacare.example", name: "Rabia Anwar", role: "PATIENT" },
   { email: "hira@shifacare.example", name: "Hira Siddiqui", role: "PATIENT" },
+  { email: "nadia@shifacare.example", name: "Dr. Nadia Rehman", role: "DOCTOR", doctorName: "Dr. Nadia Rehman" },
+  { email: "kashif@shifacare.example", name: "Dr. Kashif Mir", role: "DOCTOR", doctorName: "Dr. Kashif Mir" },
+  { email: "amna@shifacare.example", name: "Dr. Amna Farooq", role: "DOCTOR", doctorName: "Dr. Amna Farooq" },
 ];
 
 export const SEED_APPOINTMENTS = [
