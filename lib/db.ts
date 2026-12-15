@@ -306,3 +306,30 @@ export async function cancelAppointment(params: {
   );
   return { ok: true, appointment: rows[0] };
 }
+
+export async function cancelAppointmentByDoctor(params: {
+  appointmentId: number;
+  doctorName: string;
+}) {
+  await initDb();
+  const pool = getPool();
+  const { rows: existingRows } = await pool.query(
+    `SELECT * FROM appointments WHERE id = $1 AND doctor_name = $2 AND status = 'BOOKED'`,
+    [params.appointmentId, params.doctorName]
+  );
+  if (existingRows.length === 0) {
+    return { ok: false, error: "Appointment not found or already cancelled." };
+  }
+
+  const appt = existingRows[0];
+  const { rows } = await pool.query(
+    `UPDATE appointments SET status = 'CANCELLED' WHERE id = $1 RETURNING *`,
+    [appt.id]
+  );
+  await pool.query(
+    `INSERT INTO change_logs (appointment_id, action, old_start, new_start, changed_by)
+     VALUES ($1, 'CANCELLED', $2, NULL, 'doctor')`,
+    [appt.id, appt.start_time]
+  );
+  return { ok: true, appointment: rows[0] };
+}

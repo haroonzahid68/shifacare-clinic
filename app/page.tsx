@@ -78,6 +78,7 @@ export default function Home() {
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   // Login state
+  const [loginTab, setLoginTab] = useState<"PATIENT" | "STAFF">("PATIENT");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -374,14 +375,6 @@ export default function Home() {
 
   // LOGIN SCREEN
   if (!user) {
-    const demoAccounts = [
-      { label: "Bilal (Patient)", email: "bilal@shifacare.example" },
-      { label: "Usama (Patient)", email: "usama@shifacare.example" },
-      { label: "Rabia (Patient)", email: "rabia@shifacare.example" },
-      { label: "Hira (Patient)", email: "hira@shifacare.example" },
-      { label: "Reception (Admin)", email: "reception@shifacare.example" },
-    ];
-
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-4">
         <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
@@ -400,6 +393,37 @@ export default function Home() {
             <span>Clinic date: {clinicDateDisplay}</span>
           </div>
 
+          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setLoginTab("PATIENT");
+                setLoginError("");
+              }}
+              className={`py-2 text-xs font-semibold rounded-lg transition ${
+                loginTab === "PATIENT"
+                  ? "bg-white text-teal-700 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Patient Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoginTab("STAFF");
+                setLoginError("");
+              }}
+              className={`py-2 text-xs font-semibold rounded-lg transition ${
+                loginTab === "STAFF"
+                  ? "bg-white text-teal-700 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Admin / Doctor Login
+            </button>
+          </div>
+
           <form onSubmit={handleLogin} className="space-y-4 mt-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
@@ -408,7 +432,7 @@ export default function Home() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="bilal@shifacare.example"
+                placeholder={loginTab === "PATIENT" ? "bilal@shifacare.example" : "reception@shifacare.example"}
                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
@@ -436,28 +460,35 @@ export default function Home() {
               disabled={loggingIn}
               className="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm transition disabled:opacity-50"
             >
-              {loggingIn ? "Signing in..." : "Sign In"}
+              {loggingIn ? "Signing in..." : loginTab === "PATIENT" ? "Sign In as Patient" : "Sign In as Admin / Doctor"}
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-200">
-            <p className="text-xs font-medium text-slate-500 mb-2.5">Quick-fill Demo Accounts (Password: Demo123!):</p>
-            <div className="flex flex-wrap gap-2">
-              {demoAccounts.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(acc.email);
-                    setPassword("Demo123!");
-                  }}
-                  className="text-xs px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
-                >
-                  {acc.label}
-                </button>
-              ))}
+          {loginTab === "STAFF" && (
+            <div className="mt-5 pt-4 border-t border-slate-200">
+              <p className="text-xs font-medium text-slate-500 mb-2">Quick-fill Admin / Doctor (Demo123!):</p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "Reception (Admin)", email: "reception@shifacare.example" },
+                  { label: "Dr. Nadia", email: "nadia@shifacare.example" },
+                  { label: "Dr. Kashif", email: "kashif@shifacare.example" },
+                  { label: "Dr. Amna", email: "amna@shifacare.example" },
+                ].map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => {
+                      setEmail(acc.email);
+                      setPassword("Demo123!");
+                    }}
+                    className="text-xs px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
+                  >
+                    {acc.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     );
@@ -654,7 +685,22 @@ export default function Home() {
           </button>
         </header>
 
-        <main className="max-w-4xl mx-auto p-6">
+        <main className="max-w-4xl mx-auto p-6 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <p className="text-xs font-medium text-slate-500">Booked Appointments</p>
+              <p className="text-2xl font-bold text-emerald-600 mt-1">
+                {appointments.filter((a) => a.status === "BOOKED").length}
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <p className="text-xs font-medium text-slate-500">Cancelled</p>
+              <p className="text-2xl font-bold text-slate-600 mt-1">
+                {appointments.filter((a) => a.status === "CANCELLED").length}
+              </p>
+            </div>
+          </div>
+
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
             <h2 className="font-bold text-base text-slate-800 mb-4">My Upcoming Appointments ({appointments.length})</h2>
             <div className="overflow-x-auto">
@@ -665,6 +711,7 @@ export default function Home() {
                     <th className="py-3 px-4">Date & Time</th>
                     <th className="py-3 px-4">Reason</th>
                     <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -684,11 +731,30 @@ export default function Home() {
                           {appt.status}
                         </span>
                       </td>
+                      <td className="py-3.5 px-4">
+                        {appt.status === "BOOKED" ? (
+                          <button
+                            onClick={async () => {
+                              const res = await fetch("/api/appointments/doctor-cancel", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ appointmentId: appt.id }),
+                              });
+                              if (res.ok) fetchAppointments();
+                            }}
+                            className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-semibold transition"
+                          >
+                            Cancel
+                          </button>
+                        ) : (
+                          <span className="text-xs text-slate-400">—</span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                   {appointments.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-slate-400">
+                      <td colSpan={5} className="py-8 text-center text-slate-400">
                         No appointments scheduled.
                       </td>
                     </tr>
